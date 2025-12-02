@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Growth & Retention Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #f4f7fa;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --header-color: #0d2c4a;
+            --primary-color: #0056b3;
+            --border-color: #e1e8ed;
+            --shadow-color: rgba(0, 0, 0, 0.05);
+            --good-color: #28a745;
+            --average-color: #ffc107;
+            --poor-color: #dc3545;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            color: var(--header-color);
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .input-panel {
+            flex: 1;
+            min-width: 320px;
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            border: 1px solid var(--border-color);
+            align-self: flex-start;
+        }
+
+        .dashboard {
+            flex: 3;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        fieldset {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        legend {
+            font-weight: bold;
+            color: var(--primary-color);
+            padding: 0 10px;
+            font-size: 1.1em;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.2);
+        }
+
+        .metric-card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            border-left: 5px solid var(--primary-color);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metric-card.good { border-left-color: var(--good-color); }
+        .metric-card.average { border-left-color: var(--average-color); }
+        .metric-card.poor { border-left-color: var(--poor-color); }
+
+        .metric-card h3 {
+            margin-top: 0;
+            font-size: 1.2em;
+            color: var(--header-color);
+        }
+
+        .metric-value {
+            font-size: 2.8em;
+            font-weight: bold;
+            color: var(--header-color);
+            margin: 10px 0;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .metric-value-large {
+            font-size: 4em;
+            font-weight: 700;
+        }
+        
+        .good .metric-value-large { color: var(--good-color); }
+        .average .metric-value-large { color: var(--average-color); }
+        .poor .metric-value-large { color: var(--poor-color); }
+
+        .metric-desc {
+            font-size: 0.9em;
+            color: #777;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+            margin-top: auto;
+        }
+        
+        .sub-metrics-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin: 15px 0;
+            flex-grow: 1;
+        }
+        
+        .sub-metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        
+        .sub-metric-label {
+            font-size: 1em;
+            color: #555;
+        }
+        
+        .sub-metric-value {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: var(--header-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .main-layout {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .dashboard { grid-template-columns: 1fr; }
+            .metric-value { font-size: 2.2em; }
+            .metric-value-large { font-size: 3.5em; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Growth & Retention Dashboard</h1>
+        </header>
+
+        <div class="main-layout">
+            <div class="input-panel" id="input-panel">
+                <h2>Daily Data Input</h2>
+                
+                <fieldset>
+                    <legend>Marketing & Acquisition</legend>
+                    <div class="input-group">
+                        <label for="mql_target">MQL Target</label>
+                        <input type="number" id="mql_target" value="100" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="mql_achieved">MQL Achieved</label>
+                        <input type="number" id="mql_achieved" value="92" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="expenses">Total Sales & Marketing Expenses ($)</label>
+                        <input type="number" id="expenses" value="8000" min="0">
+                    </div>
+                     <div class="input-group">
+                        <label for="new_customers">Number of New Customers Acquired</label>
+                        <input type="number" id="new_customers" value="40" min="0">
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Customer Loyalty & Retention</legend>
+                     <div class="input-group">
+                        <label for="nps_avg">Current Average NPS (0-10 scale)</label>
+                        <input type="number" id="nps_avg" value="8.7" min="0" max="10" step="0.1">
+                    </div>
+                    <hr style="border: none; border-top: 1px solid var(--border-color); margin: 20px 0;">
+                    <div class="input-group">
+                        <label for="total_customers">Total Active Customers</label>
+                        <input type="number" id="total_customers" value="2500" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="customers_on_trend">Customers on Trend (4-wk spend)</label>
+                        <input type="number" id="customers_on_trend" value="2350" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="churned_customers">Customers with $0 Revenue (4-wks)</label>
+                        <input type="number" id="churned_customers" value="50" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="avg_revenue">Average 4-Week Total Revenue ($)</label>
+                        <input type="number" id="avg_revenue" value="150000" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="current_revenue">Current 4-Week Total Revenue ($)</label>
+                        <input type="number" id="current_revenue" value="145500" min="0">
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Support (from Hiver)</legend>
+                     <div class="input-group">
+                        <label for="avg_resolution_time_mins">Average Resolution Time (Minutes)</label>
+                        <input type="number" id="avg_resolution_time_mins" value="115" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="sla_achievement_pct">% of Tickets Resolved within SLA</label>
+                        <input type="number" id="sla_achievement_pct" value="96.5" min="0" max="100" step="0.1">
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="dashboard">
+                <!-- MQL Widget -->
+                <div id="mql-card" class="metric-card">
+                    <h3>MQLs vs. Target</h3>
+                    <div class="metric-value" id="mql-value">0</div>
+                    <p class="metric-desc">Achieved leads vs. target. Yellow indicates within 15% of the goal.</p>
+                </div>
+
+                <!-- Acquisition Widget -->
+                <div id="acquisition-card" class="metric-card">
+                    <h3>Acquisition Costs</h3>
+                    <div class="sub-metrics-container">
+                        <div class="sub-metric">
+                            <span class="sub-metric-label">Cost per MQL</span>
+                            <span class="sub-metric-value" id="cost-per-mql-value">$0.00</span>
+                        </div>
+                        <div class="sub-metric">
+                            <span class="sub-metric-label">CPA</span>
+                            <span class="sub-metric-value" id="cpa-value">$0.00</span>
+                        </div>
+                    </div>
+                    <p class="metric-desc">Calculated costs for acquiring leads and customers.</p>
+                </div>
+                
+                <!-- NPS Widget -->
+                <div id="nps-card" class="metric-card">
+                    <h3>Average NPS</h3>
+                    <div class="metric-value metric-value-large" id="nps-value">0.0</div>
+                    <p class="metric-desc">Average customer loyalty score (0-10). <br><strong>Green:</strong> 9-10, <strong>Yellow:</strong> 7-8, <strong>Red:</strong> 0-6.</p>
+                </div>
+
+                <!-- Retention Rate Widget -->
+                <div id="retention-card" class="metric-card">
+                    <h3>Retention Health</h3>
+                    <div class="sub-metrics-container">
+                        <div class="sub-metric">
+                            <span class="sub-metric-label">% Revenue on Trend</span>
+                            <span class="sub-metric-value" id="revenue-trend-value">0%</span>
+                        </div>
+                        <div class="sub-metric">
+                            <span class="sub-metric-label">% Customers on Trend</span>
+                            <span class="sub-metric-value" id="customer-trend-value">0%</span>
+                        </div>
+                        <div class="sub-metric">
+                            <span class="sub-metric-label">Churned Customers</span>
+                            <span class="sub-metric-value" id="churned-customers-value">0</span>
+                        </div>
+                    </div>
+                    <p class="metric-desc">4-week rolling view of revenue and customer retention.</p>
+                </div>
+
+                <!-- Resolution Time Widget -->
+                <div id="resolution-card" class="metric-card">
+                    <h3>Avg. Resolution Time</h3>
+                    <div class="metric-value" id="resolution-time-value">0</div>
+                    <p class="metric-desc">Average time to resolve a ticket in minutes. <strong>Goal: &lt; 120 mins</strong></p>
+                </div>
+                
+                <!-- NEW: SLA Achievement Widget -->
+                <div id="sla-card" class="metric-card">
+                    <h3>% SLA Achievement</h3>
+                    <div class="metric-value metric-value-large" id="sla-value">0%</div>
+                    <p class="metric-desc">Tickets resolved within SLA. <br><strong>Goal: &gt; 95%</strong> (Green: >95, Yellow: 90-95, Red: <90)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputPanel = document.getElementById('input-panel');
+
+            // Helper function to safely get numeric values from inputs
+            const getValue = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+            function updateDashboard() {
+                // --- GET ALL INPUT VALUES ---
+                const mqlTarget = getValue('mql_target');
+                const mqlAchieved = getValue('mql_achieved');
+                const expenses = getValue('expenses');
+                const newCustomers = getValue('new_customers');
+                const npsAvg = getValue('nps_avg');
+                const totalCustomers = getValue('total_customers');
+                const customersOnTrend = getValue('customers_on_trend');
+                const churnedCustomers = getValue('churned_customers');
+                const avgRevenue = getValue('avg_revenue');
+                const currentRevenue = getValue('current_revenue');
+                // **MODIFIED**: Get new support metrics
+                const avgResolutionTimeMins = getValue('avg_resolution_time_mins');
+                const slaAchievementPct = getValue('sla_achievement_pct');
+
+                // --- 1. MQL WIDGET ---
+                const mqlCard = document.getElementById('mql-card');
+                document.getElementById('mql-value').textContent = mqlAchieved.toLocaleString();
+                
+                mqlCard.classList.remove('good', 'average', 'poor');
+                if (mqlAchieved >= mqlTarget) {
+                    mqlCard.classList.add('good');
+                } else if (mqlAchieved >= mqlTarget * 0.85) {
+                    mqlCard.classList.add('average');
+                } else {
+                    mqlCard.classList.add('poor');
+                }
+
+                // --- 2. ACQUISITION WIDGET ---
+                const costPerMql = mqlAchieved > 0 ? expenses / mqlAchieved : 0;
+                const cpa = newCustomers > 0 ? expenses / newCustomers : 0;
+                document.getElementById('cost-per-mql-value').textContent = `$${costPerMql.toFixed(2)}`;
+                document.getElementById('cpa-value').textContent = `$${cpa.toFixed(2)}`;
+                
+                // --- 3. NPS WIDGET ---
+                const npsCard = document.getElementById('nps-card');
+                document.getElementById('nps-value').textContent = npsAvg.toFixed(1);
+                
+                npsCard.classList.remove('good', 'average', 'poor');
+                if (npsAvg >= 9) {
+                    npsCard.classList.add('good');
+                } else if (npsAvg >= 7) {
+                    npsCard.classList.add('average');
+                } else {
+                    npsCard.classList.add('poor');
+                }
+
+                // --- 4. RETENTION WIDGET ---
+                const revenueOnTrendPct = avgRevenue > 0 ? (currentRevenue / avgRevenue) * 100 : 0;
+                const customersOnTrendPct = totalCustomers > 0 ? (customersOnTrend / totalCustomers) * 100 : 0;
+                
+                document.getElementById('revenue-trend-value').textContent = `${revenueOnTrendPct.toFixed(1)}%`;
+                document.getElementById('customer-trend-value').textContent = `${customersOnTrendPct.toFixed(1)}%`;
+                document.getElementById('churned-customers-value').textContent = churnedCustomers.toLocaleString();
+
+                // --- 5. RESOLUTION TIME WIDGET ---
+                const resolutionCard = document.getElementById('resolution-card');
+                // **MODIFIED**: Directly display the input value, no calculation needed.
+                document.getElementById('resolution-time-value').innerHTML = `${avgResolutionTimeMins.toFixed(0)} <small style="font-size: 0.5em; font-weight: normal;">mins</small>`;
+                
+                // Color Logic for Resolution Time (uses the direct input value now)
+                resolutionCard.classList.remove('good', 'poor');
+                if (avgResolutionTimeMins <= 120 && avgResolutionTimeMins > 0) {
+                    resolutionCard.classList.add('good');
+                } else {
+                    resolutionCard.classList.add('poor');
+                }
+
+                // --- 6. NEW: SLA ACHIEVEMENT WIDGET ---
+                const slaCard = document.getElementById('sla-card');
+                document.getElementById('sla-value').textContent = `${slaAchievementPct.toFixed(1)}%`;
+
+                // Color Logic for SLA Achievement
+                slaCard.classList.remove('good', 'average', 'poor');
+                if (slaAchievementPct >= 95) {
+                    slaCard.classList.add('good');
+                } else if (slaAchievementPct >= 90) {
+                    slaCard.classList.add('average');
+                } else {
+                    slaCard.classList.add('poor');
+                }
+            }
+
+            // --- EVENT LISTENERS ---
+            inputPanel.addEventListener('input', updateDashboard);
+            // Run once on page load to initialize the dashboard
+            updateDashboard();
+        });
+    </script>
+
+</body>
+</html>
